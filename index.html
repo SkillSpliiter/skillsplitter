@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillSplitter — Better Coaching. Extra Income. Zero Hassle.</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0a0a0a;--surface:#141414;--surface2:#1c1c1c;
+  --border:#272727;--border2:#333;
+  --dim:#555;--text:#c8c8c8;--white:#f5f5f5;--red:#d0282a;
+}
+html,body{min-height:100%;}
+body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif;-webkit-font-smoothing:antialiased;}
+a{color:inherit;text-decoration:none;}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(10,10,10,.96);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 48px;height:64px;
+}
+.logo{font-size:22px;font-weight:900;text-transform:uppercase;color:var(--white);letter-spacing:.01em;}
+.logo span{color:var(--red);}
+.nav-links{display:flex;align-items:center;gap:32px;}
+.nav-link{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);transition:color .15s;cursor:pointer;background:none;border:none;padding:0;}
+.nav-link:hover{color:var(--white);}
+.btn-red{background:var(--red);color:var(--white);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:10px 22px;border:none;cursor:pointer;transition:background .15s;white-space:nowrap;}
+.btn-red:hover{background:#b81e20;}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:110px 24px 80px;text-align:center;
+  border-bottom:1px solid var(--border);
+}
+h1{
+  font-size:clamp(36px,5.5vw,72px);font-weight:900;
+  line-height:1.0;letter-spacing:-.03em;text-transform:uppercase;
+  color:var(--white);margin-bottom:20px;
+  max-width:800px;
+}
+.tagline{font-size:15px;color:var(--dim);line-height:1.8;max-width:480px;margin:0 auto 52px;}
+.tagline strong{color:var(--text);font-weight:400;}
+
+/* ── ROUTE CARDS ── */
+.route-cards{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);width:100%;max-width:720px;}
+.route-card{
+  background:var(--surface);padding:44px 40px;
+  display:flex;flex-direction:column;align-items:flex-start;gap:14px;
+  cursor:pointer;border:none;text-align:left;transition:background .15s;
+}
+.route-card:hover{background:#1e1e1e;}
+.route-card.coach{border-top:3px solid var(--red);}
+.route-card.student{border-top:3px solid var(--border2);}
+.route-card:hover .arrow{color:var(--white);}
+.route-icon{font-size:26px;}
+.route-who{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);}
+.route-card.coach .route-who{color:var(--red);}
+.route-title{font-size:20px;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;color:var(--white);line-height:1.1;}
+.route-desc{font-size:13px;color:var(--dim);line-height:1.65;}
+.route-action{display:flex;align-items:center;gap:8px;margin-top:6px;}
+.route-action span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);}
+.route-card.coach .route-action span{color:var(--red);}
+.arrow{font-size:16px;color:var(--border2);transition:color .15s;}
+
+/* ── SECTIONS ── */
+.section{padding:88px 48px;border-bottom:1px solid var(--border);}
+.section-inner{max-width:1060px;margin:0 auto;}
+.s-tag{font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--red);margin-bottom:16px;display:block;}
+.s-title{font-size:clamp(26px,3.8vw,42px);font-weight:900;text-transform:uppercase;letter-spacing:-.02em;color:var(--white);line-height:1.05;margin-bottom:40px;}
+
+/* HOW IT WORKS */
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);border-left:1px solid var(--border);border-top:1px solid var(--border);}
+.how-tile{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:36px 32px;}
+.how-n{font-size:42px;font-weight:900;color:var(--border2);line-height:1;margin-bottom:16px;letter-spacing:-.04em;}
+.how-tile h3{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--white);margin-bottom:10px;}
+.how-tile p{font-size:13px;color:var(--dim);line-height:1.7;}
+
+/* PRICING */
+.pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);}
+.price-card{background:var(--surface);padding:44px 38px;}
+.price-card.hi{background:var(--surface2);}
+.price-label{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:16px;}
+.price-card.hi .price-label{color:var(--red);}
+.price-card h3{font-size:20px;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;color:var(--white);margin-bottom:12px;}
+.price-card p{font-size:13px;color:var(--dim);line-height:1.7;margin-bottom:28px;max-width:300px;}
+.price-big{font-size:38px;font-weight:900;color:var(--white);letter-spacing:-.03em;line-height:1;margin-bottom:6px;}
+.price-big small{font-size:14px;color:var(--dim);font-weight:400;}
+.price-note{font-size:12px;color:var(--dim);margin-bottom:28px;}
+.price-feats{list-style:none;border-top:1px solid var(--border);margin-bottom:32px;}
+.price-feats li{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--dim);}
+.price-feats li::before{content:'✓';color:var(--red);font-weight:900;font-size:10px;}
+.earnings-table{border:1px solid var(--border);margin-bottom:12px;}
+.et-row{display:grid;grid-template-columns:1fr 1fr 1fr;}
+.et-row.hdr{background:var(--bg);border-bottom:1px solid var(--border);}
+.et-cell{padding:10px 14px;font-size:12px;color:var(--dim);}
+.et-row.hdr .et-cell{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;}
+.et-row:not(:last-child){border-bottom:1px solid var(--border);}
+.et-cell.hi{color:var(--white);font-weight:700;}
+
+/* FAQ */
+.faq-list{border-top:1px solid var(--border);}
+.faq-item{border-bottom:1px solid var(--border);padding:20px 0;cursor:pointer;}
+.faq-q{display:flex;justify-content:space-between;align-items:start;gap:16px;}
+.faq-q span{font-size:14px;font-weight:700;color:var(--white);}
+.faq-toggle{font-size:18px;color:var(--dim);flex-shrink:0;transition:transform .2s;line-height:1;}
+.faq-item.open .faq-toggle{transform:rotate(45deg);color:var(--red);}
+.faq-a{display:none;font-size:13px;color:var(--dim);line-height:1.75;padding-top:12px;}
+.faq-item.open .faq-a{display:block;}
+
+/* WHY IT EXISTS */
+.why-section{padding:88px 48px;border-bottom:1px solid var(--border);background:var(--surface);}
+.why-inner{max-width:760px;margin:0 auto;}
+.why-inner blockquote{font-size:clamp(18px,2.8vw,26px);font-weight:900;text-transform:uppercase;letter-spacing:-.02em;color:var(--white);line-height:1.2;margin-bottom:28px;}
+.why-inner p{font-size:15px;color:var(--dim);line-height:1.8;margin-bottom:16px;}
+.why-inner p strong{color:var(--text);font-weight:400;}
+
+/* BOTTOM CTA */
+.explainer{padding:80px 48px;text-align:center;border-bottom:1px solid var(--border);}
+.explainer p{font-size:17px;color:var(--dim);max-width:560px;margin:0 auto 32px;line-height:1.8;}
+.explainer p strong{color:var(--white);font-weight:400;}
+.explainer-ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.btn-outline{background:transparent;color:var(--dim);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:12px 26px;border:1px solid var(--border2);cursor:pointer;transition:border-color .15s,color .15s;}
+.btn-outline:hover{border-color:var(--dim);color:var(--white);}
+
+/* FOOTER */
+footer{padding:24px 48px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+.footer-links{display:flex;gap:20px;flex-wrap:wrap;}
+.footer-links a{font-size:12px;color:var(--dim);transition:color .15s;}
+.footer-links a:hover{color:var(--text);}
+
+/* ══════════════════════════════
+   STUDENT FLOW OVERLAY
+══════════════════════════════ */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:200;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;}
+.overlay.open{display:flex;}
+.s-modal{background:var(--bg);width:100%;max-width:580px;margin:auto;border-left:1px solid var(--border);border-right:1px solid var(--border);min-height:100vh;}
+.s-modal-nav{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:56px;position:sticky;top:0;z-index:10;}
+.s-modal-logo{font-size:16px;font-weight:900;text-transform:uppercase;color:var(--white);}
+.s-modal-logo span{color:var(--red);}
+.s-close{background:none;border:none;color:var(--dim);font-size:20px;font-weight:900;cursor:pointer;padding:4px 8px;line-height:1;}
+.s-close:hover{color:var(--white);}
+.coach-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 32px;display:flex;align-items:center;gap:14px;}
+.c-avi{width:38px;height:38px;border-radius:50%;background:var(--border2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:var(--white);flex-shrink:0;}
+.c-name{font-size:13px;font-weight:700;color:var(--white);}
+.c-detail{font-size:11px;color:var(--dim);}
+.c-price{margin-left:auto;text-align:right;}
+.c-price-amt{font-size:20px;font-weight:900;color:var(--white);}
+.c-price-label{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;}
+.s-modal-body{padding:40px 32px;}
+.s-step{display:none;} .s-step.active{display:block;}
+.s-step-label{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin-bottom:8px;display:flex;align-items:center;gap:10px;}
+.s-step-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.s-step h2{font-size:24px;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;color:var(--white);line-height:1.05;margin-bottom:8px;}
+.s-sub{font-size:13px;color:var(--dim);line-height:1.65;margin-bottom:28px;}
+.field{margin-bottom:20px;}
+.field label{display:block;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:8px;}
+.field input,.field textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-top-color:var(--border2);color:var(--white);font-family:Arial,sans-serif;font-size:16px;padding:13px 16px;outline:none;transition:border-color .15s;border-radius:0;}
+.field input:focus,.field textarea:focus{border-color:var(--red);}
+.field textarea{resize:vertical;min-height:88px;}
+.field-hint{font-size:11px;color:var(--dim);margin-top:6px;line-height:1.55;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.upload-zone{border:1px solid var(--border);border-top-color:var(--border2);background:var(--surface);padding:36px 20px;text-align:center;cursor:pointer;position:relative;overflow:hidden;transition:border-color .15s,background .15s;}
+.upload-zone:hover{border-color:var(--dim);background:var(--surface2);}
+.upload-zone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-icon{font-size:32px;margin-bottom:10px;opacity:.5;}
+.upload-zone p{font-size:14px;color:var(--dim);pointer-events:none;margin-bottom:4px;}
+.upload-zone .hint{font-size:11px;color:var(--border2);}
+.upload-preview{display:none;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--red);padding:14px 16px;}
+.upload-preview.show{display:flex;}
+.file-icon{font-size:24px;flex-shrink:0;}
+.file-info{flex:1;}
+.file-name{font-size:13px;color:var(--white);font-weight:700;}
+.file-size{font-size:11px;color:var(--dim);}
+.file-remove{background:none;border:none;color:var(--dim);font-size:16px;cursor:pointer;padding:4px;}
+.file-remove:hover{color:var(--white);}
+.trust-bar{background:var(--surface);border:1px solid var(--border);padding:14px 16px;margin-bottom:20px;display:flex;align-items:flex-start;gap:10px;}
+.trust-icon{color:var(--red);font-size:14px;flex-shrink:0;margin-top:1px;}
+.trust-bar p{font-size:12px;color:var(--dim);line-height:1.5;}
+.trust-bar p strong{color:var(--text);font-weight:700;}
+.payment-box{background:var(--surface);border:1px solid var(--border);border-top:2px solid var(--red);padding:28px;margin-bottom:16px;}
+.payment-line{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border);font-size:14px;}
+.payment-line:last-of-type{border-bottom:none;}
+.payment-line span{color:var(--dim);}
+.payment-line strong{color:var(--white);}
+.payment-total{display:flex;justify-content:space-between;align-items:center;padding:14px 0 0;}
+.payment-total span{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);}
+.payment-total strong{font-size:24px;font-weight:900;color:var(--white);}
+.btn-primary{width:100%;background:var(--red);color:var(--white);border:none;font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:16px;cursor:pointer;transition:background .15s;}
+.btn-primary:hover{background:#b81e20;}
+.btn-back-link{display:block;text-align:center;font-size:11px;color:var(--dim);margin-top:14px;cursor:pointer;background:none;border:none;letter-spacing:.06em;text-transform:uppercase;font-weight:700;transition:color .15s;width:100%;}
+.btn-back-link:hover{color:var(--white);}
+.success-wrap{text-align:center;padding:40px 0;}
+.success-icon{width:56px;height:56px;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--white);margin:0 auto 24px;}
+.success-wrap h2{font-size:26px;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;color:var(--white);margin-bottom:12px;}
+.success-wrap p{font-size:14px;color:var(--dim);line-height:1.75;max-width:380px;margin:0 auto 8px;}
+
+/* ══════════════════════════════
+   COACH ONBOARDING OVERLAY
+   2 screens max
+══════════════════════════════ */
+.c-overlay{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto;}
+.c-overlay.open{display:flex;}
+.c-modal{background:#111;border:1px solid var(--border);border-top:3px solid var(--red);width:100%;max-width:560px;margin:auto;padding:40px;position:relative;}
+.c-close{position:absolute;top:14px;right:18px;background:none;border:none;color:var(--dim);font-size:20px;cursor:pointer;font-weight:900;padding:4px 8px;line-height:1;}
+.c-close:hover{color:var(--white);}
+.c-step{display:none;} .c-step.active{display:block;}
+.c-prog{display:flex;gap:5px;margin-bottom:28px;}
+.c-seg{height:2px;flex:1;background:var(--border);transition:background .2s;}
+.c-seg.done{background:var(--red);}
+.c-label{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin-bottom:8px;}
+.c-modal h2{font-size:22px;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;color:var(--white);line-height:1.05;margin-bottom:24px;}
+.c-field{margin-bottom:16px;}
+.c-field label{display:block;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:7px;}
+.opt{font-size:9px;letter-spacing:.1em;color:var(--border2);border:1px solid var(--border);padding:1px 6px;margin-left:6px;vertical-align:middle;}
+.c-field input,.c-field textarea,.c-field select{width:100%;background:#000;border:1px solid var(--border);border-top-color:#333;color:var(--white);font-family:Arial,sans-serif;font-size:16px;padding:11px 14px;outline:none;transition:border-color .15s;-webkit-appearance:none;border-radius:0;}
+.c-field input:focus,.c-field textarea:focus,.c-field select:focus{border-color:var(--red);}
+.c-field textarea{resize:vertical;min-height:80px;}
+.c-field select option{background:#111;}
+.c-three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.c-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.c-upload{border:1px solid var(--border);background:#000;padding:22px 20px;text-align:center;cursor:pointer;position:relative;overflow:hidden;transition:border-color .15s;}
+.c-upload:hover{border-color:var(--dim);}
+.c-upload input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.c-upload p{font-size:13px;color:var(--dim);pointer-events:none;}
+.c-upload .hint{font-size:11px;color:var(--border2);margin-top:3px;}
+.c-prev{display:none;align-items:center;gap:12px;background:#000;border:1px solid var(--border);padding:10px 12px;margin-bottom:6px;}
+.c-prev.show{display:flex;}
+.c-prev img{width:44px;height:44px;object-fit:cover;border-radius:50%;}
+.c-prev span{font-size:12px;color:var(--dim);}
+.c-actions{display:flex;gap:10px;margin-top:24px;}
+.c-back{background:transparent;border:1px solid var(--border);color:var(--dim);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:12px 16px;cursor:pointer;transition:border-color .15s,color .15s;}
+.c-back:hover{border-color:var(--dim);color:var(--white);}
+.c-next{flex:1;background:var(--red);color:var(--white);border:none;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:13px 20px;cursor:pointer;transition:background .15s;}
+.c-next:hover{background:#b81e20;}
+
+/* payout stub */
+.payout-stub{background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--border2);padding:16px 18px;margin-top:4px;}
+.payout-stub p{font-size:12px;color:var(--dim);line-height:1.6;}
+.payout-stub p strong{color:var(--text);font-weight:700;}
+
+.c-success-mark{width:52px;height:52px;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--white);margin-bottom:20px;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:760px){
+  nav{padding:0 20px;}
+  .hide-m{display:none;}
+  .hero{padding:100px 20px 72px;}
+  .route-cards{grid-template-columns:1fr;}
+  .route-card{padding:32px 24px;}
+  .section{padding:64px 20px;}
+  .why-section{padding:64px 20px;}
+  .how-grid,.pricing-grid{grid-template-columns:1fr;}
+  .explainer{padding:56px 20px;}
+  footer{padding:20px;flex-direction:column;align-items:flex-start;}
+  .s-modal{min-height:100%;border:none;}
+  .s-modal-body{padding:28px 20px;}
+  .s-modal-nav,.coach-bar{padding-left:20px;padding-right:20px;}
+  .two-col{grid-template-columns:1fr;}
+  .c-modal{padding:28px 20px;}
+  .c-three,.c-two{grid-template-columns:1fr;}
+  /* Ensure tap targets are comfortably sized */
+  .btn-red,.btn-outline,.btn-primary,.c-next,.c-back{min-height:44px;}
+  .nav-link{min-height:44px;display:flex;align-items:center;}
+  /* Overlay scroll fix for iOS */
+  .overlay,.c-overlay{-webkit-overflow-scrolling:touch;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#">SKILL<span>SPLITTER</span></a>
+  <div class="nav-links">
+    <button class="nav-link hide-m" onclick="navScrollTo('how')">How It Works</button>
+    <button class="nav-link hide-m" onclick="navScrollTo('pricing')">Pricing</button>
+    <button class="nav-link hide-m" onclick="navScrollTo('faq')">FAQ</button>
+    <button class="btn-red" onclick="openCoach()">Create Coach Profile</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <h1>Better coaching.<br>Extra income.<br>Zero hassle.</h1>
+  <p class="tagline">Coaches set up a page. Students upload training footage. Coaches write feedback and get paid. <strong>That's it.</strong></p>
+
+  <div class="route-cards">
+    <button class="route-card coach" onclick="openCoach()">
+      <div class="route-icon">🥋</div>
+      <div class="route-who">I'm a Coach</div>
+      <div class="route-title">Create Coach Profile</div>
+      <div class="route-desc">Set up your profile, accept footage submissions, and deliver personalized written feedback to your students.</div>
+      <div class="route-action"><span>Start Coaching</span><div class="arrow">→</div></div>
+    </button>
+    <button class="route-card student" onclick="openStudent()">
+      <div class="route-icon">👊</div>
+      <div class="route-who">I'm a Student</div>
+      <div class="route-title">Submit Training Footage</div>
+      <div class="route-desc">Upload a video of your training session and get detailed written feedback from your coach.</div>
+      <div class="route-action"><span>Submit footage</span><div class="arrow">→</div></div>
+    </button>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="section-inner">
+    <span class="s-tag">How it works</span>
+    <h2 class="s-title">Three steps. That's it.</h2>
+    <div class="how-grid">
+      <div class="how-tile">
+        <div class="how-n">01</div>
+        <h3>Coach sets up a page</h3>
+        <p>Add your bio, discipline, price per session review, and how many submissions you accept. Your personal coaching page is live in minutes. No subscriptions, no scheduling.</p>
+      </div>
+      <div class="how-tile">
+        <div class="how-n">02</div>
+        <h3>Student uploads footage</h3>
+        <p>Your coach shares their SkillSplitter link. Students upload a video of their training and tell the coach what to focus on. Payment is collected at submission and <strong style="color:var(--text);font-weight:700;">held in escrow until the coach completes and submits the review</strong> — students are automatically refunded if the review isn't delivered on time.</p>
+      </div>
+      <div class="how-tile">
+        <div class="how-n">03</div>
+        <h3>Coach writes back</h3>
+        <p>The coach watches the footage and writes specific notes — what's working, what to fix, what to drill. Student gets the feedback directly. Coach gets paid.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section" id="pricing">
+  <div class="section-inner">
+    <span class="s-tag">Pricing</span>
+    <h2 class="s-title">Free to list. You keep 85%.</h2>
+    <div class="pricing-grid">
+      <div class="price-card hi">
+        <div class="price-label">For Coaches</div>
+        <h3>Free to get started</h3>
+        <p>No monthly fee. No upfront cost. Create your coaching page and only pay when a review is completed.</p>
+        <div class="price-big">Free <small>to list</small></div>
+        <div class="price-note">15% platform fee per completed review</div>
+        <ul class="price-feats">
+          <li>Your own coach profile page</li>
+          <li>Submission inbox</li>
+          <li>Set your own price and slots</li>
+          <li>Payments processed automatically</li>
+          <li>Pause or reopen anytime</li>
+        </ul>
+        <button class="btn-red" onclick="openCoach()">Create Coach Profile</button>
+      </div>
+      <div class="price-card">
+        <div class="price-label">Example earnings</div>
+        <h3>What it looks like in practice</h3>
+        <p>Set your own rate. Here's what you keep at different price points.</p>
+        <div class="earnings-table">
+          <div class="et-row hdr">
+            <div class="et-cell">Rate</div>
+            <div class="et-cell">Reviews/mo</div>
+            <div class="et-cell">You keep</div>
+          </div>
+          <div class="et-row">
+            <div class="et-cell">$35</div><div class="et-cell">5</div><div class="et-cell hi">$149</div>
+          </div>
+          <div class="et-row">
+            <div class="et-cell">$45</div><div class="et-cell">8</div><div class="et-cell hi">$306</div>
+          </div>
+          <div class="et-row">
+            <div class="et-cell">$60</div><div class="et-cell">10</div><div class="et-cell hi">$510</div>
+          </div>
+        </div>
+        <p style="font-size:11px;color:var(--dim);margin-bottom:0;">Estimates based on 85% payout. Your rate, your volume.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq">
+  <div class="section-inner">
+    <span class="s-tag">FAQ</span>
+    <h2 class="s-title">Common questions.</h2>
+    <div class="faq-list">
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q"><span>What martial arts does SkillSplitter support?</span><div class="faq-toggle">+</div></div>
+        <div class="faq-a">Any discipline where footage is useful — BJJ, MMA, wrestling, boxing, Muay Thai, kickboxing, judo, sambo, and more. SkillSplitter works for any coach and any student.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q"><span>How does payment work for coaches?</span><div class="faq-toggle">+</div></div>
+        <div class="faq-a">Students pay when they submit footage. The payment is held until you complete the review. Once you submit your feedback, the funds are released. SkillSplitter takes a 15% platform fee — you keep 85%.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q"><span>What if I need to pause submissions?</span><div class="faq-toggle">+</div></div>
+        <div class="faq-a">You can close your submission slots at any time from your dashboard. Students will see that you're not currently accepting new submissions. You can reopen whenever you're ready.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q"><span>Do students need an account to submit?</span><div class="faq-toggle">+</div></div>
+        <div class="faq-a">Students create a basic account during submission — just a name, email, and password. It takes about a minute and keeps their feedback in one place.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q"><span>Is SkillSplitter a marketplace where students browse coaches?</span><div class="faq-toggle">+</div></div>
+        <div class="faq-a">No. SkillSplitter is infrastructure coaches use to extend their existing coaching relationships. Students arrive because their coach sent them a link — not because they were browsing a marketplace. The coach is still the relationship.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q"><span>What video formats are supported?</span><div class="faq-toggle">+</div></div>
+        <div class="faq-a">Students can upload MP4, MOV, and AVI files up to 2GB. Most phone-recorded footage works immediately without conversion.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY IT EXISTS -->
+<section class="why-section">
+  <div class="why-inner">
+    <span class="s-tag">Why SkillSplitter exists</span>
+    <blockquote>The best coaching happens one-on-one. Most students never get it.</blockquote>
+    <p>In a group class, a coach can't give every student individual attention. They can correct posture, call out timing, demonstrate technique — but they can't sit down and break down each person's game on film.</p>
+    <p><strong>SkillSplitter is infrastructure for that kind of coaching.</strong> Every coach gets their own page. Students arrive because their coach sent them there. The coach is still the relationship. SkillSplitter just makes it possible to continue that relationship beyond the mat.</p>
+  </div>
+</section>
+
+<!-- BOTTOM CTA -->
+<section class="explainer">
+  <p>Set up your coaching page in minutes. <strong>No subscriptions. No scheduling. You decide when you're available.</strong></p>
+  <div class="explainer-ctas">
+    <button class="btn-red" onclick="openCoach()">Create Coach Profile →</button>
+    <button class="btn-outline" onclick="openStudent()">Submit Training Footage</button>
+  </div>
+</section>
+
+<footer>
+  <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+    <span class="logo" style="font-size:20px;">SKILL<span style="color:var(--red)">SPLITTER</span></span>
+    <span style="font-size:12px;color:var(--dim);">© 2025 SkillSplitter</span>
+  </div>
+  <div class="footer-links">
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="terms.html">Terms of Service</a>
+  </div>
+</footer>
+
+
+<!-- ══════════════════════════════
+     STUDENT FLOW
+══════════════════════════════ -->
+<div class="overlay" id="sOverlay">
+  <div class="s-modal">
+    <div class="s-modal-nav">
+      <span class="s-modal-logo">SKILL<span>SPLITTER</span></span>
+      <button class="s-close" onclick="closeStudent()">✕</button>
+    </div>
+    <div class="coach-bar">
+      <div class="c-avi">JP</div>
+      <div>
+        <div class="c-name">Coach J. Pender</div>
+        <div class="c-detail">BJJ Black Belt · Vision MMA · 48hr turnaround</div>
+      </div>
+      <div class="c-price">
+        <div class="c-price-amt">$45</div>
+        <div class="c-price-label">per review</div>
+      </div>
+    </div>
+    <div class="s-modal-body">
+
+      <!-- Step 1: Upload -->
+      <div class="s-step active" id="ss1">
+        <div class="s-step-label">Step 1 of 2</div>
+        <h2>Upload your footage.</h2>
+        <p class="s-sub">Upload a video of your training session. Your coach will review it and write back with specific feedback.</p>
+
+        <div class="field">
+          <label>Video file</label>
+          <div class="upload-preview" id="vidPreview">
+            <div class="file-icon">🎬</div>
+            <div class="file-info">
+              <div class="file-name" id="vidName"></div>
+              <div class="file-size" id="vidSize"></div>
+            </div>
+            <button class="file-remove" onclick="removeVideo()">✕</button>
+          </div>
+          <div class="upload-zone" id="vidZone">
+            <input type="file" accept="video/*" id="vidInput" onchange="handleVideo(this)">
+            <div class="upload-icon">📹</div>
+            <p>Click to upload your video</p>
+            <p class="hint">MP4, MOV, AVI — up to 2GB</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>What should your coach focus on? <span class="opt">optional</span></label>
+          <textarea id="sFocus" placeholder="e.g. My guard is getting passed on the right side. Also check my timing around the 2-minute mark."></textarea>
+        </div>
+
+        <div class="two-col">
+          <div class="field"><label>Your name</label><input type="text" id="sName" placeholder="First and last name"></div>
+          <div class="field"><label>Your email</label><input type="email" id="sEmail" placeholder="you@example.com"></div>
+        </div>
+
+        <button class="btn-primary" onclick="sGo(2)">Continue to Payment →</button>
+        <button class="btn-back-link" onclick="closeStudent()">Cancel</button>
+      </div>
+
+      <!-- Step 2: Payment -->
+      <div class="s-step" id="ss2">
+        <div class="s-step-label">Step 2 of 2</div>
+        <h2>Review and pay.</h2>
+        <p class="s-sub">Confirm your submission and complete payment.</p>
+
+        <div class="payment-box">
+          <div class="payment-line"><span>Coach</span><strong>J. Pender — Vision MMA</strong></div>
+          <div class="payment-line"><span>File</span><strong id="payVidName">—</strong></div>
+          <div class="payment-line"><span>Turnaround</span><strong>Within 48 hours</strong></div>
+          <div class="payment-total"><span>Total</span><strong>$45.00</strong></div>
+        </div>
+
+        <div class="trust-bar">
+          <div class="trust-icon">🔒</div>
+          <p><strong>Payment is held until your coach completes the review.</strong> If feedback isn't delivered within the stated turnaround, you're automatically refunded.</p>
+        </div>
+
+        <button class="btn-primary" onclick="sSubmit()">Pay $45.00 and Submit →</button>
+        <button class="btn-back-link" onclick="sGo(1)">← Back</button>
+      </div>
+
+      <!-- Success -->
+      <div class="s-step" id="ss-done">
+        <div class="success-wrap">
+          <div class="success-icon">✓</div>
+          <h2>Footage submitted.</h2>
+          <p>Your coach has been notified. You'll receive an email at <strong id="sConfirmEmail" style="color:var(--text)"></strong> when your feedback is ready.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════
+     COACH ONBOARDING — 2 SCREENS
+══════════════════════════════ -->
+<div class="c-overlay" id="cOverlay">
+  <div class="c-modal">
+    <button class="c-close" onclick="closeCoach()">✕</button>
+    <div class="c-prog">
+      <div class="c-seg" id="cp1"></div>
+      <div class="c-seg" id="cp2"></div>
+    </div>
+
+    <!-- Screen 1: Profile + expertise -->
+    <div class="c-step active" id="cs1">
+      <p class="c-label">Step 1 of 2 — Your profile</p>
+      <h2>Set up your coaching page.</h2>
+
+      <div class="c-two">
+        <div class="c-field"><label>Full name</label><input type="text" id="cName" placeholder="First and last name"></div>
+        <div class="c-field"><label>Email</label><input type="email" id="cEmail" placeholder="you@example.com"></div>
+      </div>
+      <div class="c-field"><label>Gym or affiliation <span class="opt">optional</span></label><input type="text" id="cGym" placeholder="e.g. Vision MMA, Cincinnati"></div>
+      <div class="c-field"><label>Primary discipline</label>
+        <select id="cDisc"><option value="" disabled selected>Select discipline</option>
+          <option>Brazilian Jiu-Jitsu</option><option>MMA</option><option>Wrestling</option>
+          <option>Boxing</option><option>Muay Thai / Kickboxing</option>
+          <option>Judo</option><option>Sambo</option><option>No-Gi Grappling</option><option>Other</option>
+        </select>
+      </div>
+      <div class="c-field"><label>Bio <span class="opt">optional</span></label>
+        <textarea id="cBio" placeholder="Your background and what students can expect from your feedback."></textarea>
+      </div>
+
+      <!-- Photo upload -->
+      <div class="c-field"><label>Profile photo <span class="opt">optional</span></label>
+        <div class="c-prev" id="cPP"><img id="cPI" src="" alt=""><span id="cPN"></span></div>
+        <div class="c-upload" id="cPZ"><input type="file" accept="image/*" onchange="cHandleUp(this,'p')">
+          <p>Click to upload</p><p class="hint">JPG or PNG</p></div>
+      </div>
+
+      <div class="c-actions"><button class="c-next" onclick="cGo(2)">Continue →</button></div>
+    </div>
+
+    <!-- Screen 2: Pricing + payout -->
+    <div class="c-step" id="cs2">
+      <p class="c-label">Step 2 of 2 — Pricing &amp; payout</p>
+      <h2>Set your price and availability.</h2>
+
+      <div class="c-three" style="grid-template-columns:1fr 1fr;">
+        <div class="c-field"><label>Price per review</label>
+          <select id="cPrice">
+            <option value="" disabled selected>Select</option>
+            <option>$5</option><option>$10</option><option>$15</option><option>$20</option>
+            <option>$25</option><option>$30</option><option>$35</option>
+            <option>$40</option><option>$45</option><option>$50</option>
+            <option>$60</option><option>$75</option><option>$100</option>
+          </select>
+        </div>
+        <div class="c-field"><label>Slot period</label>
+          <select id="cSlotPeriod">
+            <option value="" disabled selected>Per week or month?</option>
+            <option>Per week</option>
+            <option>Per month</option>
+          </select>
+        </div>
+        <div class="c-field"><label>Open slots</label>
+          <select id="cSlots">
+            <option value="" disabled selected>How many?</option>
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+            <option>5</option><option>6</option><option>7</option><option>8</option>
+            <option>9</option><option>10</option><option>12</option><option>15</option>
+            <option>20</option><option>25</option><option>30</option><option>40</option>
+            <option>50</option><option>Unlimited</option>
+          </select>
+        </div>
+        <div class="c-field"><label>Turnaround</label>
+          <select id="cTurn">
+            <option value="" disabled selected>Select</option>
+            <option>24 hours</option><option>48 hours</option>
+            <option>3–5 days</option><option>Up to 1 week</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="c-field"><label>Instructions for students <span class="opt">optional</span></label>
+        <textarea id="cInst" style="min-height:64px;" placeholder="e.g. Footage under 5 minutes. Tell me what you want me to focus on."></textarea>
+      </div>
+
+      <!-- Payout stub -->
+      <div class="c-field">
+        <label>Payout account</label>
+        <div class="payout-stub">
+          <p><strong>Bank account setup coming soon.</strong> We'll connect your payout account via Stripe before your page goes live. You'll receive an email with next steps after submitting.</p>
+        </div>
+      </div>
+
+      <div class="c-actions">
+        <button class="c-back" onclick="cGo(1)">← Back</button>
+        <button class="c-next" onclick="cSubmit()">Launch my coaching page →</button>
+      </div>
+    </div>
+
+    <!-- Success -->
+    <div class="c-step" id="cs-done">
+      <div class="c-success-mark">✓</div>
+      <p class="c-label">Profile submitted</p>
+      <h2>You're almost live.</h2>
+      <p style="font-size:14px;color:var(--dim);line-height:1.75;margin-bottom:12px;">We'll email <strong id="cConfirmEmail" style="color:var(--text)"></strong> with a link to connect your payout account. Once that's done, your coaching page goes live.</p>
+      <p style="font-size:13px;color:var(--dim);line-height:1.7;margin-bottom:28px;">Tell your students your link: <strong style="color:var(--text);">skillsplitter.com/coach/your-name</strong></p>
+      <button class="c-next" onclick="closeCoach()">Done</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+function navScrollTo(id){
+  const el=document.getElementById(id);
+  if(!el)return;
+  const top=el.getBoundingClientRect().top+window.pageYOffset-72;
+  window.scrollTo({top,behavior:'smooth'});
+}
+
+/* STUDENT */
+function openStudent(){
+  document.getElementById('sOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  sGo(1);
+}
+function closeStudent(){
+  document.getElementById('sOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function sGo(n){
+  document.querySelectorAll('.s-step').forEach(s=>s.classList.remove('active'));
+  const t=n==='done'?document.getElementById('ss-done'):document.getElementById('ss'+n);
+  if(t)t.classList.add('active');
+  document.querySelector('.s-modal').scrollTop=0;
+}
+function handleVideo(input){
+  if(!input.files||!input.files[0])return;
+  const f=input.files[0];
+  document.getElementById('vidName').textContent=f.name;
+  document.getElementById('vidSize').textContent=(f.size/1024/1024).toFixed(1)+' MB';
+  document.getElementById('vidPreview').classList.add('show');
+  document.getElementById('vidZone').style.display='none';
+  document.getElementById('payVidName').textContent=f.name;
+}
+function removeVideo(){
+  document.getElementById('vidPreview').classList.remove('show');
+  document.getElementById('vidZone').style.display='';
+  document.getElementById('vidInput').value='';
+  document.getElementById('payVidName').textContent='—';
+}
+function sSubmit(){
+  const email=document.getElementById('sEmail').value||'your email';
+  document.getElementById('sConfirmEmail').textContent=email;
+  sGo('done');
+}
+
+/* COACH */
+function openCoach(){
+  document.getElementById('cOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  cGo(1);
+}
+function closeCoach(){
+  document.getElementById('cOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function cGo(n){
+  document.querySelectorAll('.c-step').forEach(s=>s.classList.remove('active'));
+  const t=n==='done'?document.getElementById('cs-done'):document.getElementById('cs'+n);
+  if(t)t.classList.add('active');
+  for(let i=1;i<=2;i++){const s=document.getElementById('cp'+i);if(s)s.classList.toggle('done',i<=n);}
+  document.querySelector('.c-modal').scrollTop=0;
+}
+function cHandleUp(input,type){
+  if(!input.files||!input.files[0])return;
+  const r=new FileReader();
+  r.onload=e=>{
+    document.getElementById('c'+type.toUpperCase()+'I').src=e.target.result;
+    document.getElementById('c'+type.toUpperCase()+'N').textContent=input.files[0].name;
+    document.getElementById('c'+type.toUpperCase()+'P').classList.add('show');
+    document.getElementById('c'+type.toUpperCase()+'Z').style.display='none';
+  };
+  r.readAsDataURL(input.files[0]);
+}
+function cSubmit(){
+  const email=document.getElementById('cEmail').value||'your email';
+  document.getElementById('cConfirmEmail').textContent=email;
+  cGo('done');
+  for(let i=1;i<=2;i++)document.getElementById('cp'+i).classList.add('done');
+}
+
+function toggleFaq(el){
+  const wasOpen=el.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+  if(!wasOpen)el.classList.add('open');
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeStudent();closeCoach();}
+});
+</script>
+</body>
+</html>

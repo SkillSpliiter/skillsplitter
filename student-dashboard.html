@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard — SkillSplitter</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0a0a0a;--surface:#141414;--surface2:#1c1c1c;
+  --border:#272727;--border2:#333;
+  --dim:#555;--text:#c8c8c8;--white:#f5f5f5;--red:#d0282a;--red-bg:rgba(208,40,42,.1);
+  --green:#2a9d5c;--green-bg:rgba(42,157,92,.1);
+  --amber:#c8922a;--amber-bg:rgba(200,146,42,.1);
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;-webkit-font-smoothing:antialiased;}
+a{color:inherit;text-decoration:none;}
+button{font-family:Arial,sans-serif;cursor:pointer;}
+
+/* ── SHELL ── */
+.shell{display:grid;grid-template-columns:220px 1fr;grid-template-rows:56px 1fr;min-height:100vh;}
+
+/* ── TOPBAR ── */
+.topbar{
+  grid-column:1/-1;
+  background:var(--bg);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px 0 0;position:sticky;top:0;z-index:50;
+}
+.topbar-logo{
+  width:220px;flex-shrink:0;display:flex;align-items:center;
+  padding:0 20px;height:56px;border-right:1px solid var(--border);
+  font-size:17px;font-weight:900;text-transform:uppercase;color:var(--white);
+}
+.topbar-logo span{color:var(--red);}
+.topbar-right{display:flex;align-items:center;gap:14px;}
+.student-chip{display:flex;align-items:center;gap:10px;}
+.student-avi{width:30px;height:30px;border-radius:50%;background:var(--border2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:var(--white);}
+.chip-name{font-size:13px;font-weight:700;color:var(--white);}
+.chip-sub{font-size:10px;color:var(--dim);}
+.btn-sm{background:var(--surface);border:1px solid var(--border);color:var(--dim);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:7px 14px;border-radius:0;transition:border-color .15s,color .15s;}
+.btn-sm:hover{border-color:var(--dim);color:var(--white);}
+.btn-sm-red{background:var(--red);border:none;color:var(--white);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:7px 14px;transition:background .15s;}
+.btn-sm-red:hover{background:#b81e20;}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  background:var(--surface);border-right:1px solid var(--border);
+  padding:24px 0;position:sticky;top:56px;
+  height:calc(100vh - 56px);overflow-y:auto;
+}
+.sidebar-section{margin-bottom:28px;}
+.sidebar-label{font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);padding:0 20px;margin-bottom:8px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;font-size:13px;color:var(--dim);cursor:pointer;background:none;border:none;width:100%;text-align:left;transition:color .15s,background .15s;}
+.nav-item:hover{color:var(--text);background:var(--surface2);}
+.nav-item.active{color:var(--white);background:var(--surface2);border-left:2px solid var(--red);}
+.nav-item.active .nav-icon{background:var(--red);}
+.nav-icon{width:14px;height:14px;background:var(--border2);border-radius:2px;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--green);color:var(--white);font-size:9px;font-weight:900;padding:2px 6px;border-radius:10px;}
+.sidebar-divider{height:1px;background:var(--border);margin:0 0 24px;}
+
+/* coach card in sidebar */
+.sidebar-coach{margin:0 12px 20px;background:var(--bg);border:1px solid var(--border);padding:14px;}
+.sc-label{font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px;}
+.sc-coach{display:flex;align-items:center;gap:10px;}
+.sc-avi{width:32px;height:32px;border-radius:50%;background:var(--border2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:var(--white);flex-shrink:0;}
+.sc-name{font-size:12px;font-weight:700;color:var(--white);}
+.sc-gym{font-size:10px;color:var(--dim);}
+.sc-submit-btn{display:block;width:100%;margin-top:12px;background:var(--red);color:var(--white);border:none;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:9px;text-align:center;transition:background .15s;}
+.sc-submit-btn:hover{background:#b81e20;}
+
+/* ── MAIN ── */
+.main{padding:32px 36px;overflow-y:auto;}
+.page{display:none;} .page.active{display:block;}
+
+.page-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:32px;gap:16px;flex-wrap:wrap;}
+.page-title{font-size:24px;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;color:var(--white);}
+.page-sub{font-size:13px;color:var(--dim);margin-top:4px;line-height:1.5;}
+
+/* STAT ROW */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin-bottom:32px;}
+.stat-card{background:var(--surface);padding:20px 22px;}
+.stat-label{font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:8px;}
+.stat-val{font-size:28px;font-weight:900;color:var(--white);line-height:1;letter-spacing:-.02em;}
+.stat-sub{font-size:11px;color:var(--dim);margin-top:4px;}
+.stat-sub.green{color:var(--green);}
+.stat-sub.amber{color:var(--amber);}
+
+/* REVIEW LIST — matches coach queue row style */
+.review-list{border:1px solid var(--border);}
+.review-row{
+  display:grid;grid-template-columns:36px 1fr auto auto 160px;
+  align-items:center;gap:16px;
+  padding:14px 16px;border-bottom:1px solid var(--border);
+  cursor:pointer;background:none;border-left:none;border-right:none;border-top:none;
+  width:100%;text-align:left;transition:background .15s;
+}
+.review-row:last-child{border-bottom:none;}
+.review-row:hover{background:var(--surface2);}
+.review-row.no-action{cursor:default;}
+.sub-avi{width:36px;height:36px;border-radius:50%;background:var(--border2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:var(--white);flex-shrink:0;}
+.sub-info .sub-name{font-size:13px;font-weight:700;color:var(--white);}
+.sub-info .sub-detail{font-size:11px;color:var(--dim);margin-top:2px;}
+.sub-snippet{font-size:11px;color:var(--dim);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sub-time{font-size:11px;color:var(--dim);white-space:nowrap;text-align:right;}
+.badge{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;white-space:nowrap;}
+.badge.ready{background:var(--green-bg);color:var(--green);border:1px solid var(--green);}
+.badge.waiting{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber);}
+.badge.new-s{background:var(--red-bg);color:var(--red);border:1px solid var(--red);}
+
+/* FULL REVIEW VIEW */
+.review-detail{display:none;} .review-detail.active{display:block;}
+.rd-back{background:none;border:none;color:var(--dim);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:0;margin-bottom:24px;display:flex;align-items:center;gap:6px;transition:color .15s;}
+.rd-back:hover{color:var(--white);}
+.rd-header{background:var(--surface2);border:1px solid var(--border2);border-bottom:none;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.rd-coach-info{display:flex;align-items:center;gap:12px;}
+.rd-avi{width:36px;height:36px;border-radius:50%;background:var(--border2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:var(--white);}
+.rd-coach-name{font-size:13px;font-weight:700;color:var(--white);}
+.rd-coach-cred{font-size:11px;color:var(--dim);}
+.rd-meta{text-align:right;}
+.rd-date{font-size:11px;color:var(--dim);}
+.rd-body{background:var(--bg);border:1px solid var(--border2);padding:28px;margin-bottom:20px;}
+.r-section{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin-bottom:10px;margin-top:20px;}
+.r-section:first-child{margin-top:0;}
+.r-para{font-size:14px;color:var(--text);line-height:1.75;margin-bottom:8px;}
+.r-para strong{color:var(--white);}
+.r-list{list-style:none;}
+.r-list li{font-size:13px;color:var(--dim);line-height:1.65;padding:6px 0;border-bottom:1px solid var(--border);display:flex;gap:10px;}
+.r-list li::before{content:'—';color:var(--red);font-weight:700;flex-shrink:0;}
+.rd-video-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);padding:14px 16px;margin-bottom:20px;}
+.rd-video-icon{font-size:22px;flex-shrink:0;}
+.rd-video-info{flex:1;}
+.rd-video-name{font-size:12px;font-weight:700;color:var(--white);}
+.rd-video-expiry{font-size:10px;color:var(--dim);margin-top:2px;}
+.rd-video-expiry.amber{color:var(--amber);}
+.rd-follow-up{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:20px;}
+.rd-follow-label{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px;}
+.rd-follow-textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-top-color:var(--border2);color:var(--white);font-family:Arial,sans-serif;font-size:16px;padding:12px;resize:vertical;min-height:80px;outline:none;transition:border-color .15s;border-radius:0;}
+.rd-follow-textarea:focus{border-color:var(--red);}
+.rd-follow-textarea::placeholder{color:var(--dim);}
+.btn-send-followup{background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:9px 18px;margin-top:10px;transition:border-color .15s,color .15s;}
+.btn-send-followup:hover{border-color:var(--dim);color:var(--white);}
+
+/* SETTINGS */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.settings-card{background:var(--surface);border:1px solid var(--border);padding:28px;}
+.sc-title{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--white);margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);gap:16px;}
+.setting-row:last-child{border-bottom:none;}
+.setting-label{font-size:13px;color:var(--text);}
+.setting-sub{font-size:11px;color:var(--dim);margin-top:2px;}
+.setting-control input{background:var(--bg);border:1px solid var(--border);color:var(--white);font-family:Arial,sans-serif;font-size:13px;padding:8px 12px;outline:none;border-radius:0;min-width:160px;transition:border-color .15s;}
+.setting-control input:focus{border-color:var(--red);}
+
+/* SUPPORT */
+.support-card{background:var(--surface);border:1px solid var(--border);padding:28px;margin-bottom:16px;}
+.support-card h3{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--white);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.support-row{padding:14px 0;border-bottom:1px solid var(--border);}
+.support-row:last-child{border-bottom:none;}
+.support-row h4{font-size:13px;font-weight:700;color:var(--white);margin-bottom:4px;}
+.support-row p{font-size:12px;color:var(--dim);line-height:1.65;}
+.support-row a{color:var(--red);font-weight:700;}
+
+/* SORT SELECT */
+.sort-select{background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:7px 10px;outline:none;cursor:pointer;-webkit-appearance:none;border-radius:0;}
+.sort-select:focus{border-color:var(--dim);}
+.sort-select option{background:#111;text-transform:none;letter-spacing:0;}
+
+/* FILTER TABS */
+.filter-tab{background:var(--surface);padding:7px 14px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);border:none;cursor:pointer;transition:background .15s,color .15s;}
+.filter-tab.active,.filter-tab:hover{background:var(--surface2);color:var(--white);}
+
+/* SUBMIT OVERLAY */
+.s-overlay{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:200;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;}
+.s-overlay.open{display:flex;}
+.s-modal{background:var(--bg);width:100%;max-width:580px;margin:auto;border-left:1px solid var(--border);border-right:1px solid var(--border);min-height:100vh;}
+.s-modal-nav{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:56px;position:sticky;top:0;z-index:10;}
+.s-modal-logo{font-size:15px;font-weight:900;text-transform:uppercase;color:var(--white);}
+.s-modal-logo span{color:var(--red);}
+.s-close{background:none;border:none;color:var(--dim);font-size:20px;font-weight:900;cursor:pointer;padding:4px 8px;line-height:1;}
+.s-close:hover{color:var(--white);}
+.coach-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;gap:14px;}
+.c-avi{width:38px;height:38px;border-radius:50%;background:var(--border2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:var(--white);flex-shrink:0;}
+.c-name{font-size:13px;font-weight:700;color:var(--white);}
+.c-detail{font-size:11px;color:var(--dim);}
+.c-price{margin-left:auto;text-align:right;}
+.c-price-amt{font-size:20px;font-weight:900;color:var(--white);}
+.c-price-label{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;}
+.s-modal-body{padding:36px 28px;}
+.s-step{display:none;} .s-step.active{display:block;}
+.s-step-label{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin-bottom:8px;display:flex;align-items:center;gap:10px;}
+.s-step-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.s-step h2{font-size:22px;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;color:var(--white);line-height:1.05;margin-bottom:8px;}
+.s-sub{font-size:13px;color:var(--dim);line-height:1.65;margin-bottom:24px;}
+.field{margin-bottom:18px;}
+.field label{display:block;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:8px;}
+.field input,.field textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-top-color:var(--border2);color:var(--white);font-family:Arial,sans-serif;font-size:16px;padding:12px 16px;outline:none;transition:border-color .15s;border-radius:0;}
+.field input:focus,.field textarea:focus{border-color:var(--red);}
+.field textarea{resize:vertical;min-height:88px;}
+.field-hint{font-size:11px;color:var(--dim);margin-top:6px;line-height:1.55;}
+.opt{font-size:9px;letter-spacing:.1em;color:var(--border2);border:1px solid var(--border);padding:1px 6px;margin-left:6px;vertical-align:middle;}
+.upload-zone{border:1px solid var(--border);border-top-color:var(--border2);background:var(--surface);padding:32px 20px;text-align:center;cursor:pointer;position:relative;overflow:hidden;transition:border-color .15s,background .15s;}
+.upload-zone:hover{border-color:var(--dim);background:var(--surface2);}
+.upload-zone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-icon{font-size:32px;margin-bottom:10px;opacity:.5;}
+.upload-zone p{font-size:14px;color:var(--dim);pointer-events:none;margin-bottom:4px;}
+.upload-zone .hint{font-size:11px;color:var(--border2);}
+.upload-preview{display:none;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--red);padding:14px 16px;}
+.upload-preview.show{display:flex;}
+.file-icon{font-size:24px;flex-shrink:0;}
+.file-name{font-size:13px;color:var(--white);font-weight:700;}
+.file-size{font-size:11px;color:var(--dim);}
+.file-remove{background:none;border:none;color:var(--dim);font-size:16px;cursor:pointer;padding:4px;}
+.file-remove:hover{color:var(--white);}
+.payment-box{background:var(--surface);border:1px solid var(--border);border-top:2px solid var(--red);padding:24px;margin-bottom:14px;}
+.payment-line{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.payment-line:last-of-type{border-bottom:none;}
+.payment-line span{color:var(--dim);}
+.payment-line strong{color:var(--white);}
+.payment-total{display:flex;justify-content:space-between;align-items:center;padding:12px 0 0;}
+.payment-total span{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);}
+.payment-total strong{font-size:22px;font-weight:900;color:var(--white);}
+.trust-bar{background:var(--surface);border:1px solid var(--border);padding:12px 14px;margin-bottom:16px;display:flex;align-items:flex-start;gap:8px;}
+.trust-icon{color:var(--red);font-size:13px;flex-shrink:0;margin-top:1px;}
+.trust-bar p{font-size:11px;color:var(--dim);line-height:1.5;}
+.trust-bar p strong{color:var(--text);}
+.btn-primary{width:100%;background:var(--red);color:var(--white);border:none;font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:15px;cursor:pointer;transition:background .15s;}
+.btn-primary:hover{background:#b81e20;}
+.btn-back-link{display:block;text-align:center;font-size:11px;color:var(--dim);margin-top:12px;cursor:pointer;background:none;border:none;letter-spacing:.06em;text-transform:uppercase;font-weight:700;transition:color .15s;width:100%;}
+.btn-back-link:hover{color:var(--white);}
+.success-wrap{text-align:center;padding:40px 0;}
+.success-icon{width:54px;height:54px;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--white);margin:0 auto 20px;}
+.success-wrap h2{font-size:24px;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;color:var(--white);margin-bottom:10px;}
+.success-wrap p{font-size:13px;color:var(--dim);line-height:1.75;max-width:360px;margin:0 auto 8px;}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr;}
+  .sidebar{display:none;}
+  .topbar-logo{width:auto;border-right:none;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .settings-grid{grid-template-columns:1fr;}
+  .s-modal{min-height:100%;border:none;}
+  .s-modal-body,.s-modal-nav,.coach-bar{padding-left:20px;padding-right:20px;}
+  .main{padding:24px 16px;padding-bottom:80px;}
+  .review-row{grid-template-columns:36px 1fr auto;}
+  .sub-snippet,.sub-time{display:none;}
+}
+@media(max-width:540px){
+  .stats-row{grid-template-columns:1fr;}
+  .topbar-right .chip-sub{display:none;}
+  .topbar-right .btn-sm:first-of-type{display:none;}
+}
+
+/* ── MOBILE BOTTOM NAV ── */
+.mobile-nav{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;z-index:60;
+  background:var(--surface);border-top:1px solid var(--border);
+  height:60px;
+}
+.mobile-nav-inner{display:flex;height:100%;}
+.mn-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;background:none;border:none;color:var(--dim);cursor:pointer;
+  font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  transition:color .15s;position:relative;min-height:44px;
+}
+.mn-item.active{color:var(--white);}
+.mn-item.active::after{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:var(--red);}
+.mn-icon{font-size:18px;line-height:1;}
+.mn-badge{
+  position:absolute;top:6px;right:calc(50% - 16px);
+  background:var(--green);color:var(--white);font-size:8px;font-weight:900;
+  padding:1px 5px;border-radius:8px;
+}
+.mn-submit{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;background:var(--red);border:none;color:var(--white);cursor:pointer;
+  font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  min-height:44px;transition:background .15s;
+}
+.mn-submit:active{background:#b81e20;}
+@media(max-width:900px){
+  .mobile-nav{display:block;}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-logo">SKILL<span>SPLITTER</span></div>
+    <div class="topbar-right">
+      <div class="student-chip">
+        <div class="student-avi">MR</div>
+        <div>
+          <div class="chip-name">Marcus R.</div>
+          <div class="chip-sub">Blue belt</div>
+        </div>
+      </div>
+      <button class="btn-sm" onclick="showPage('settings')">Settings</button>
+      <button class="btn-sm">Sign out</button>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-coach">
+      <div class="sc-label">Your coach</div>
+      <div class="sc-coach">
+        <div class="sc-avi">JP</div>
+        <div>
+          <div class="sc-name">J. Pender</div>
+          <div class="sc-gym">Vision MMA</div>
+        </div>
+      </div>
+      <button class="sc-submit-btn" onclick="openSubmit()">+ Submit footage</button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">My reviews</div>
+      <button class="nav-item active" onclick="showPage('reviews')">
+        <div class="nav-icon"></div>All Reviews
+        <span class="nav-badge">1</span>
+      </button>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Account</div>
+      <button class="nav-item" onclick="showPage('settings')">
+        <div class="nav-icon"></div>Settings
+      </button>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Help</div>
+      <button class="nav-item" onclick="showPage('support')">
+        <div class="nav-icon"></div>Support
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main" id="mainContent">
+
+    <!-- ── REVIEWS ── -->
+    <div class="page active" id="page-reviews">
+
+      <!-- List view -->
+      <div id="reviewListView">
+        <div class="page-hdr">
+          <div>
+            <div class="page-title">My Reviews</div>
+            <div class="page-sub">Your submitted footage and feedback from your coach.</div>
+          </div>
+          <button class="btn-sm-red" onclick="openSubmit()">+ Submit footage</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-label">Total submitted</div>
+            <div class="stat-val">3</div>
+            <div class="stat-sub">Since joining</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Feedback received</div>
+            <div class="stat-val">2</div>
+            <div class="stat-sub green">Latest: 2 days ago</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pending</div>
+            <div class="stat-val">1</div>
+            <div class="stat-sub amber">Awaiting coach</div>
+          </div>
+        </div>
+
+        <div class="queue-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap;">
+          <div style="font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);">Submissions</div>
+          <select class="sort-select" onchange="studentApply(this.value)">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="ready">Status: Feedback Ready</option>
+            <option value="waiting">Status: Waiting</option>
+          </select>
+        </div>
+
+        <div class="review-list">
+
+          <!-- Ready -->
+          <button class="review-row" data-status="ready" data-date="5" onclick="openReview('guard')">
+            <div class="sub-avi">JP</div>
+            <div class="sub-info">
+              <div class="sub-name">Thursday practice — guard passing</div>
+              <div class="sub-detail">training_thursday.mp4 · 5 days ago</div>
+            </div>
+            <div class="sub-snippet">Hip movement in half guard, frames earlier…</div>
+            <div class="sub-time">5 days ago</div>
+            <div class="badge ready">Feedback ready</div>
+          </button>
+
+          <!-- Waiting -->
+          <div class="review-row no-action" data-status="waiting" data-date="1">
+            <div class="sub-avi">JP</div>
+            <div class="sub-info">
+              <div class="sub-name">Competition prep round</div>
+              <div class="sub-detail">comp_prep.mp4 · Yesterday</div>
+            </div>
+            <div class="sub-snippet">Awaiting coach feedback — expected within 48 hours</div>
+            <div class="sub-time">Yesterday</div>
+            <div class="badge waiting">Awaiting coach</div>
+          </div>
+
+          <!-- Older completed -->
+          <button class="review-row" data-status="ready" data-date="32" onclick="openReview('mount')">
+            <div class="sub-avi">JP</div>
+            <div class="sub-info">
+              <div class="sub-name">Saturday open mat — mount escapes</div>
+              <div class="sub-detail">open_mat_sat.mp4 · 32 days ago</div>
+            </div>
+            <div class="sub-snippet">Upa timed well, bridge not generating enough power…</div>
+            <div class="sub-time">32 days ago</div>
+            <div class="badge ready">Feedback ready</div>
+          </button>
+
+        </div>
+      </div>
+
+      <!-- Detail view (hidden by default) -->
+      <div id="reviewDetailView" class="review-detail">
+        <button class="rd-back" onclick="closeReview()">← Back to reviews</button>
+
+        <div id="rd-guard" style="display:none;">
+          <div class="rd-header">
+            <div class="rd-coach-info">
+              <div class="rd-avi">JP</div>
+              <div>
+                <div class="rd-coach-name">Coach J. Pender</div>
+                <div class="rd-coach-cred">BJJ Black Belt · Vision MMA</div>
+              </div>
+            </div>
+            <div class="rd-meta">
+              <div class="badge ready">Feedback ready</div>
+              <div class="rd-date" style="margin-top:6px;">Delivered 2 days ago · $45.00</div>
+            </div>
+          </div>
+          <div class="rd-video-row">
+            <div class="rd-video-icon">🎬</div>
+            <div class="rd-video-info">
+              <div class="rd-video-name">training_thursday.mp4</div>
+
+            </div>
+          </div>
+          <div class="rd-body">
+            <div class="r-section">What's working</div>
+            <p class="r-para">Your <strong>hip movement in half guard</strong> has gotten noticeably sharper. You're creating frames earlier and your elbow is staying tight on the underhook — that's a real improvement from six weeks ago.</p>
+            <div class="r-section">What to fix</div>
+            <p class="r-para">At 1:42 you shoot for the double and your <strong>head is outside</strong>. That's going to get you guillotined at purple belt and above. When you commit to that shot, your head needs to be in the centerline or inside their hip.</p>
+            <p class="r-para">Your <strong>posture on bottom</strong> is still breaking too early — you're creating space before you have a grip that matters. Hold posture until you feel their weight shift, then move.</p>
+            <div class="r-section">Drill this week</div>
+            <ul class="r-list">
+              <li>50 reps of the double-leg entry with correct head position — partner doesn't resist</li>
+              <li>Hip escapes from flat on your back, focus on framing before you move</li>
+              <li>Film another round after drilling and compare your head position</li>
+            </ul>
+            <div class="r-section">Bottom line</div>
+            <p class="r-para">You're improving consistently. Fix the head position and your takedown game jumps a full level. Good roll.</p>
+          </div>
+          <div class="rd-follow-up">
+            <div class="rd-follow-label">Follow-up question <span style="color:var(--border2);font-size:9px;margin-left:6px;border:1px solid var(--border);padding:1px 6px;letter-spacing:.08em;">optional</span></div>
+            <textarea class="rd-follow-textarea" placeholder="Ask your coach a follow-up question about this feedback…"></textarea>
+            <button class="btn-send-followup">Send follow-up</button>
+          </div>
+        </div>
+
+        <div id="rd-mount" style="display:none;">
+          <div class="rd-header">
+            <div class="rd-coach-info">
+              <div class="rd-avi">JP</div>
+              <div>
+                <div class="rd-coach-name">Coach J. Pender</div>
+                <div class="rd-coach-cred">BJJ Black Belt · Vision MMA</div>
+              </div>
+            </div>
+            <div class="rd-meta">
+              <div class="badge ready">Feedback ready</div>
+              <div class="rd-date" style="margin-top:6px;">Delivered 30 days ago · $45.00</div>
+            </div>
+          </div>
+          <div class="rd-video-row">
+            <div class="rd-video-icon">🎬</div>
+            <div class="rd-video-info">
+              <div class="rd-video-name">open_mat_sat.mp4</div>
+              <div class="rd-video-expiry amber">⚠ Video no longer available. Feedback is still stored below.</div>
+            </div>
+          </div>
+          <div class="rd-body">
+            <div class="r-section">What's working</div>
+            <p class="r-para">Your <strong>upa timing</strong> is much better than it was — you're waiting for the right moment instead of bridging early. That's the right instinct.</p>
+            <div class="r-section">What to fix</div>
+            <p class="r-para">Your bridge isn't generating enough power. You're going sideways when you need to go up first. Drive your hips straight to the ceiling, <strong>then</strong> roll. You're shortcutting the vertical component entirely.</p>
+            <div class="r-section">Drill this week</div>
+            <ul class="r-list">
+              <li>Upa bridge solo — focus on driving straight up before rolling</li>
+              <li>Partner drilling: slow upa from mount, partner gives light resistance</li>
+            </ul>
+          </div>
+          <div class="rd-follow-up">
+            <div class="rd-follow-label">Follow-up question <span style="color:var(--border2);font-size:9px;margin-left:6px;border:1px solid var(--border);padding:1px 6px;letter-spacing:.08em;">optional</span></div>
+            <textarea class="rd-follow-textarea" placeholder="Ask your coach a follow-up question about this feedback…"></textarea>
+            <button class="btn-send-followup">Send follow-up</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div class="page" id="page-settings">
+      <div class="page-hdr">
+        <div>
+          <div class="page-title">Settings</div>
+          <div class="page-sub">Manage your account information.</div>
+        </div>
+        <button class="btn-sm-red">Save changes</button>
+      </div>
+      <div class="settings-grid">
+        <div class="settings-card">
+          <div class="sc-title">Account</div>
+          <div class="setting-row">
+            <div><div class="setting-label">Full name</div></div>
+            <div class="setting-control"><input type="text" value="Marcus R."></div>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label">Email</div></div>
+            <div class="setting-control"><input type="email" value="marcus@example.com"></div>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label">Password</div></div>
+            <button class="btn-sm">Change password</button>
+          </div>
+        </div>
+        <div class="settings-card">
+          <div class="sc-title">Notifications</div>
+          <div class="setting-row">
+            <div><div class="setting-label">Email when feedback is ready</div><div class="setting-sub">Recommended</div></div>
+            <label style="position:relative;width:40px;height:22px;flex-shrink:0;display:block;">
+              <input type="checkbox" checked style="opacity:0;width:0;height:0;">
+              <div style="position:absolute;inset:0;background:var(--red);cursor:pointer;transition:background .2s;"><div style="position:absolute;width:16px;height:16px;left:21px;top:3px;background:var(--white);transition:transform .2s;"></div></div>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label">Video expiry reminders</div><div class="setting-sub">7 days before auto-delete</div></div>
+            <label style="position:relative;width:40px;height:22px;flex-shrink:0;display:block;">
+              <input type="checkbox" checked style="opacity:0;width:0;height:0;">
+              <div style="position:absolute;inset:0;background:var(--red);cursor:pointer;"><div style="position:absolute;width:16px;height:16px;left:21px;top:3px;background:var(--white);"></div></div>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SUPPORT ── -->
+    <div class="page" id="page-support">
+      <div class="page-hdr">
+        <div>
+          <div class="page-title">Support</div>
+          <div class="page-sub">Get help with your account or a review.</div>
+        </div>
+      </div>
+      <div class="support-card">
+        <h3>Contact</h3>
+        <div class="support-row"><h4>Email support</h4><p>We respond within 24 hours. <a href="mailto:support@skillsplitter.com">support@skillsplitter.com</a></p></div>
+        <div class="support-row"><h4>Payment or refund issue</h4><p>If you didn't receive feedback within the stated turnaround, you're entitled to a full refund. <a href="mailto:support@skillsplitter.com?subject=Refund request">Request a refund →</a></p></div>
+      </div>
+      <div class="support-card">
+        <h3>Common questions</h3>
+        <div class="support-row"><h4>When will I get my feedback?</h4><p>Your coach's turnaround time is shown on their page. You'll get an email the moment feedback is ready. If the deadline passes with no response, you're automatically refunded.</p></div>
+        <div class="support-row"><h4>How long is my video stored?</h4><p>Videos are stored for 30 days from submission, then permanently deleted. Download your video before it expires if you want to keep it. Your written feedback is stored indefinitely.</p></div>
+        <div class="support-row"><h4>Can I get a refund?</h4><p>Payment is held in escrow until your coach delivers the review. If they don't deliver within the turnaround window, you're refunded automatically. For other issues, email support.</p></div>
+        <div class="support-row"><h4>My video won't upload</h4><p>Supported formats: MP4, MOV, AVI up to 2GB. If you're still having trouble, email support with the filename and error message.</p></div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+
+<!-- SUBMIT OVERLAY -->
+<div class="s-overlay" id="sOverlay">
+  <div class="s-modal">
+    <div class="s-modal-nav">
+      <span class="s-modal-logo">SKILL<span>SPLITTER</span></span>
+      <button class="s-close" onclick="closeSubmit()">✕</button>
+    </div>
+    <div class="coach-bar">
+      <div class="c-avi">JP</div>
+      <div><div class="c-name">Coach J. Pender</div><div class="c-detail">BJJ Black Belt · Vision MMA · 48hr turnaround</div></div>
+      <div class="c-price"><div class="c-price-amt">$45</div><div class="c-price-label">per review</div></div>
+    </div>
+    <div class="s-modal-body">
+
+      <div class="s-step active" id="ss1">
+        <div class="s-step-label">Step 1 of 2</div>
+        <h2>Upload your footage.</h2>
+        <p class="s-sub">Upload a video of your training session. Your coach will watch it and write back with specific notes.</p>
+
+        <div class="field">
+          <label>Video file</label>
+          <div class="upload-preview" id="vidPreview">
+            <div class="file-icon">🎬</div>
+            <div style="flex:1;"><div class="file-name" id="vidName"></div><div class="file-size" id="vidSize"></div></div>
+            <button class="file-remove" onclick="removeVideo()">✕</button>
+          </div>
+          <div class="upload-zone" id="vidZone">
+            <input type="file" accept="video/*" id="vidInput" onchange="handleVideo(this)">
+            <div class="upload-icon">📹</div>
+            <p>Click to upload your video</p>
+            <p class="hint">MP4, MOV, AVI — up to 2GB</p>
+          </div>
+          <div class="field-hint">Videos are stored for 30 days then auto-deleted. Download before then if you want a copy.</div>
+        </div>
+
+        <div class="field">
+          <label>What should your coach focus on? <span class="opt">optional</span></label>
+          <textarea id="sFocus" placeholder="e.g. My guard keeps getting passed on the right side. Check my timing around the 2-minute mark."></textarea>
+        </div>
+
+        <button class="btn-primary" onclick="sGo(2)">Continue to Payment →</button>
+        <button class="btn-back-link" onclick="closeSubmit()">Cancel</button>
+      </div>
+
+      <div class="s-step" id="ss2">
+        <div class="s-step-label">Step 2 of 2</div>
+        <h2>Review and pay.</h2>
+        <p class="s-sub">Confirm your submission and complete payment.</p>
+
+        <div class="payment-box">
+          <div class="payment-line"><span>Coach</span><strong>J. Pender — Vision MMA</strong></div>
+          <div class="payment-line"><span>File</span><strong id="payVidName">—</strong></div>
+          <div class="payment-line"><span>Turnaround</span><strong>Within 48 hours</strong></div>
+          <div class="payment-total"><span>Total</span><strong>$45.00</strong></div>
+        </div>
+
+        <div class="trust-bar">
+          <div class="trust-icon">🔒</div>
+          <p><strong>Payment is held until your coach completes the review.</strong> If feedback isn't delivered in time, you're automatically refunded in full.</p>
+        </div>
+
+        <button class="btn-primary" onclick="sSubmit()">Pay $45.00 and Submit →</button>
+        <button class="btn-back-link" onclick="sGo(1)">← Back</button>
+      </div>
+
+      <div class="s-step" id="ss-done">
+        <div class="success-wrap">
+          <div class="success-icon">✓</div>
+          <h2>Footage submitted.</h2>
+          <p>Your coach has been notified. You'll get an email when your feedback is ready — usually within 48 hours.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+function studentApply(val){
+  const list = document.querySelector('.review-list');
+  const cards = Array.from(list.querySelectorAll('.review-row'));
+  const isSort = ['newest','oldest'].includes(val);
+  const sortVal = isSort ? val : document.querySelector('.sort-select').value;
+
+  cards.sort((a,b)=>{
+    const da = parseInt(a.dataset.date||0);
+    const db = parseInt(b.dataset.date||0);
+    return sortVal==='oldest' ? db-da : da-db;
+  });
+
+  cards.forEach(card=>{
+    list.appendChild(card);
+    if(isSort){card.style.display=''; return;}
+    card.style.display = card.dataset.status===val ? '' : 'none';
+  });
+}
+
+document.addEventListener('DOMContentLoaded', ()=>studentApply('newest'));
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const labels={reviews:'All Reviews',settings:'Settings',support:'Support'};
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.textContent.trim().startsWith(labels[id]||'__'))n.classList.add('active');
+  });
+  // reset review detail
+  document.getElementById('reviewListView').style.display='';
+  document.getElementById('reviewDetailView').classList.remove('active');
+}
+
+function openReview(id){
+  document.getElementById('reviewListView').style.display='none';
+  document.getElementById('reviewDetailView').classList.add('active');
+  document.querySelectorAll('[id^="rd-"]').forEach(el=>el.style.display='none');
+  const el=document.getElementById('rd-'+id);
+  if(el)el.style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function closeReview(){
+  document.getElementById('reviewListView').style.display='';
+  document.getElementById('reviewDetailView').classList.remove('active');
+}
+
+function openSubmit(){
+  document.getElementById('sOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  sGo(1);
+}
+function closeSubmit(){
+  document.getElementById('sOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function sGo(n){
+  document.querySelectorAll('.s-step').forEach(s=>s.classList.remove('active'));
+  const t=n==='done'?document.getElementById('ss-done'):document.getElementById('ss'+n);
+  if(t)t.classList.add('active');
+  document.querySelector('.s-modal').scrollTop=0;
+}
+function handleVideo(input){
+  if(!input.files||!input.files[0])return;
+  const f=input.files[0];
+  document.getElementById('vidName').textContent=f.name;
+  document.getElementById('vidSize').textContent=(f.size/1024/1024).toFixed(1)+' MB';
+  document.getElementById('vidPreview').classList.add('show');
+  document.getElementById('vidZone').style.display='none';
+  document.getElementById('payVidName').textContent=f.name;
+}
+function removeVideo(){
+  document.getElementById('vidPreview').classList.remove('show');
+  document.getElementById('vidZone').style.display='';
+  document.getElementById('vidInput').value='';
+  document.getElementById('payVidName').textContent='—';
+}
+function sSubmit(){sGo('done');}
+function setMobileNav(el){
+  document.querySelectorAll('.mn-item').forEach(i=>i.classList.remove('active'));
+  if(el)el.classList.add('active');
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSubmit();});
+</script>
+<!-- MOBILE BOTTOM NAV -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-inner">
+    <button class="mn-item active" onclick="showPage('reviews');setMobileNav(this)">
+      <span class="mn-icon">📝</span>
+      Reviews
+      <span class="mn-badge">1</span>
+    </button>
+    <button class="mn-submit" onclick="openSubmit()">
+      <span class="mn-icon">＋</span>
+      Submit
+    </button>
+    <button class="mn-item" onclick="showPage('settings');setMobileNav(this)">
+      <span class="mn-icon">⚙️</span>
+      Settings
+    </button>
+  </div>
+</nav>
+
+</body>
+</html>
